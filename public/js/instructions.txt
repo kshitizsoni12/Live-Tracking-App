@@ -1,0 +1,43 @@
+Check whether the browser supports the Geolocation API ("geolocation" in navigator).
+
+
+Prepare geolocation options:
+enableHighAccuracy: true
+timeout: 5000 (5 seconds)
+maximumAge: 0 (no caching)
+
+
+Start continuous tracking using navigator.geolocation.watchPosition() with the options above.
+
+
+In the watchPosition success callback:
+Read position.coords.latitude and position.coords.longitude.
+Emit the latitude and longitude over your socket with an event name like "send-location" (include any user id if needed).
+
+
+In the watchPosition error callback:
+Log the error to the console (and optionally handle user permission / fallback behaviour).
+
+
+Initialize a Leaflet map:
+Center it at coordinates (0, 0).
+Set the zoom level to 15.
+Add OpenStreetMap tiles (or other tile layer) to the map.
+
+
+Create an empty object to store markers, e.g. const markers = {}.
+
+
+When you receive location data from the socket:
+Extract the sender id, latitude, and longitude.
+Center the map on the new coordinates (map.setView([latitude, longitude])).
+
+
+Update or create the marker:
+If markers[id] exists, update its position (markers[id].setLatLng([latitude, longitude])).
+Otherwise, create a new Leaflet marker at the coordinates, add it to the map, and store it in markers[id].
+
+
+When a user disconnects:
+Remove their marker from the map (map.removeLayer(markers[id])).
+Delete the marker entry from the markers object (delete markers[id]).
